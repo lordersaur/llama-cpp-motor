@@ -16,11 +16,17 @@ if [ ! -f "$MODEL_PATH" ]; then
     exit 1
 fi
 
+LOG_DIR="$(dirname "$0")/logs"
+mkdir -p "$LOG_DIR"
+LOG_FILE="$LOG_DIR/$(date +%Y%m%d_%H%M%S)_server.log"
+
 echo "Starting llama-server..."
 echo "  Model:   $MODEL_PATH"
 echo "  Address: http://$HOST:$PORT"
 echo "  GPU layers: $GPU_LAYERS"
 echo "  Context: $CTX_SIZE tokens"
+echo "  Reasoning budget: $REASONING_BUDGET tokens"
+echo "  Server log: $LOG_FILE"
 echo ""
 
 exec "$SERVER_BIN" \
@@ -30,4 +36,6 @@ exec "$SERVER_BIN" \
     --n-gpu-layers "$GPU_LAYERS" \
     --ctx-size "$CTX_SIZE" \
     --parallel "$PARALLEL" \
-    --metrics
+    --reasoning-budget "$REASONING_BUDGET" \
+    --metrics \
+    2>&1 | tee "$LOG_FILE"
