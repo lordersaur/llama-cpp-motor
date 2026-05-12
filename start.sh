@@ -26,19 +26,30 @@ echo "  Address: http://$HOST:$PORT"
 echo "  GPU layers: $GPU_LAYERS"
 echo "  Context: $CTX_SIZE tokens"
 echo "  Reasoning budget: $REASONING_BUDGET tokens"
+echo "  Flash attention: ${FLASH_ATTN:-auto}"
+echo "  Warmup: ${WARMUP:-on}"
 echo "  Server log: $LOG_FILE"
 echo ""
 
 TEMPLATE_FILE="$(dirname "$0")/gemma4_chat_template.jinja"
 
+ARGS=(
+    --model "$MODEL_PATH"
+    --host "$HOST"
+    --port "$PORT"
+    --n-gpu-layers "$GPU_LAYERS"
+    --ctx-size "$CTX_SIZE"
+    --parallel "$PARALLEL"
+    --reasoning-budget "$REASONING_BUDGET"
+    --chat-template-file "$TEMPLATE_FILE"
+    --flash-attn "${FLASH_ATTN:-auto}"
+    --metrics
+)
+
+if [ "${WARMUP:-on}" = "off" ]; then
+    ARGS+=(--no-warmup)
+fi
+
 exec "$SERVER_BIN" \
-    --model "$MODEL_PATH" \
-    --host "$HOST" \
-    --port "$PORT" \
-    --n-gpu-layers "$GPU_LAYERS" \
-    --ctx-size "$CTX_SIZE" \
-    --parallel "$PARALLEL" \
-    --reasoning-budget "$REASONING_BUDGET" \
-    --chat-template-file "$TEMPLATE_FILE" \
-    --metrics \
+    "${ARGS[@]}" \
     2>&1 | tee "$LOG_FILE"
