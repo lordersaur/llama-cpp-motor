@@ -37,13 +37,13 @@ if [[ "$BACKEND" == "metal" ]]; then
     cmake --build "$SRC/build" --config Release -j"$(sysctl -n hw.logicalcpu)" --target llama-server
 else
     echo "Building with CUDA (NVIDIA)..."
-    # RTX 5070 is Blackwell-class. Build for sm_120 when the toolchain supports
-    # it, with PTX fallback so the driver can JIT as needed.
+    # CUDA 12.0 on the server does not recognize sm_120 yet. Compile for Ada
+    # (sm_89) plus PTX virtual code so the driver can JIT for newer GPUs.
     cmake -B "$SRC/build" "$SRC" \
         -DGGML_CUDA=ON \
         -DGGML_METAL=OFF \
         -DCMAKE_BUILD_TYPE=Release \
-        -DCMAKE_CUDA_ARCHITECTURES="120-real;120-virtual" \
+        -DCMAKE_CUDA_ARCHITECTURES="89-real;89-virtual" \
         -DLLAMA_BUILD_TESTS=OFF \
         -DLLAMA_BUILD_EXAMPLES=OFF \
         -DLLAMA_BUILD_SERVER=ON
