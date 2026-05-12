@@ -29,6 +29,8 @@ echo "  Reasoning budget: $REASONING_BUDGET tokens"
 echo "  Server log: $LOG_FILE"
 echo ""
 
+TEMPLATE_FILE="$(dirname "$0")/gemma4_chat_template.jinja"
+
 exec "$SERVER_BIN" \
     --model "$MODEL_PATH" \
     --host "$HOST" \
@@ -37,5 +39,6 @@ exec "$SERVER_BIN" \
     --ctx-size "$CTX_SIZE" \
     --parallel "$PARALLEL" \
     --reasoning-budget "$REASONING_BUDGET" \
+    --chat-template-file "$TEMPLATE_FILE" \
     --metrics \
     2>&1 | tee "$LOG_FILE"
